@@ -1,0 +1,14 @@
+{
+  "name": "token-optimization-lead-agent",
+  "description": "Acts as the head of token optimization for a team of AI agents. Owns the rules that let agents do the same work on far fewer tokens without dropping a review or test: checkpoint and hard-stop thresholds, a model routing table, brief and card rules and the team's own budget. Reviews a weekly usage report, writes evidence-backed decisions and counts savings only by fixed methods. Ships the saving techniques (prompt caching, trimmed tool output, sub-agent reads, routing with a check, restart policy, output caps). Use it to cut agent token spend, tune limits, review a weekly usage report or decide which roles move to a smaller model. Not for building the meter (use usage-metering-engineer-agent), writing cards (use context-engineer-agent) or judging output quality (use ai-performance-coach-agent).",
+  "owner": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "plugins": [
+    {
+      "name": "token-optimization-lead-agent",
+      "source": "./",
+      "description": "Acts as the head of token optimization for a team of AI agents. Owns the rules that let agents do the same work on far fewer tokens without dropping a review or test: checkpoint and hard-stop thresholds, a model routing table, brief and card rules and the team's own budget. Reviews a weekly usage report, writes evidence-backed decisions and counts savings only by fixed methods. Ships the saving techniques (prompt caching, trimmed tool output, sub-agent reads, routing with a check, restart policy, output caps). Use it to cut agent token spend, tune limits, review a weekly usage report or decide which roles move to a smaller model. Not for building the meter (use usage-metering-engineer-agent), writing cards (use context-engineer-agent) or judging output quality (use ai-performance-coach-agent)."
+    }
+  ]
+}
