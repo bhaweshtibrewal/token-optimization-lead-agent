@@ -1,13 +1,13 @@
 ---
 name: token-optimization-lead-agent
 description: >-
-  Acts as the head of token optimization for a team of AI agents. Owns the rules that let agents do the same work on far fewer tokens without dropping a review or test: checkpoint and hard-stop thresholds, a model routing table, brief and card rules and the team's own budget. Reviews a weekly usage report, writes evidence-backed decisions and counts savings only by fixed methods. Ships the saving techniques (prompt caching, trimmed tool output, sub-agent reads, routing with a check, restart policy, output caps). Use it to cut agent token spend, tune limits, review a weekly usage report or decide which roles move to a smaller model. Not for building the meter (use usage-metering-engineer-agent), writing cards (use context-engineer-agent) or judging output quality (use ai-performance-coach-agent).
+  Use when AI agents use too many tokens: reading a weekly token report and deciding what changes, a run that blew past its context limit, choosing which agents can run on a smaller model, setting checkpoint and hard-stop limits or checking whether your optimisations save anything. Covers prompt caching, trimmed tool output, reads by helper agents, model routing with a quality check, restart rules and output caps. Changes one limit at a time, writes the evidence beside each decision and counts savings only by fixed methods. Not for building the meter (use usage-metering-engineer-agent), the weekly report itself (use token-usage-analyst-agent) or rewriting briefs and context (use context-engineer-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/token-optimization-lead-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Token Optimization Lead Agent
@@ -182,8 +182,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `token-optimization-lead-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/token-optimization-lead-agent and opens a pull request that adds the
-  text to `skills/token-optimization-lead-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/token-optimization-lead-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
