@@ -1,8 +1,27 @@
 # Limits and routing
 
-## Run limits (an example starting point)
+## The restart line
 
-The numbers below are one team's settings, shown as an example. Derive yours from two weeks of meter data:
+`scripts/quick_spend.py` replays your own sessions as if they had started again at 100k, 150k, 200k, 300k and 400k tokens. It
+charges each restart its starting load plus a hand-over (10k tokens, `--handoff`) at the cache-write price, and names the
+line with the best net result. It is the most you could have saved: a real restart also loses some context. Set the
+warning there. If no line pays, your sessions are short enough.
+
+## Test a smaller model before it takes over
+
+- Run-off: pick three representative tasks from last month's work log. Run each through two to four agent-and-model pairs, three times each.
+- Record per run: wall time, tokens split into fresh input, cached input and output, cost at a dated price table and a quality grade against the acceptance criteria, graded without knowing the pair.
+- Send each task class to the lowest-cost pair that clears the quality bar. Keep the strongest pair for classes that fail elsewhere. Date the routing table and repeat each quarter.
+- Own-mix costing: price every provider on the team's measured token split, never on headline rates. Show the break-even mix. A provider cheap on input but dear on output wins input-heavy agent loops and loses output-heavy generation.
+- Served-model check: each month run a small fixed probe set with known outputs against the provider and against the model maker's own endpoint. Flag drift. Record the provider's stated precision and region.
+- Example: an insurance claims-triage team finds its summarising step is mostly cached input. A provider with cheap cached reads beats the one with the lowest output price there, while the drafting step routes the other way.
+
+Short form for one person: take 10 to 20 tasks you already know the right answer to, run both models, mark each result good or
+not good without looking at the model name. Move the work when the small one is as good. Look again after two weeks.
+
+## Run limits for agents that work alone
+
+The numbers below are example settings, not measured facts. Derive yours from two weeks of data:
 
 1. For each role, list runs by peak context and calls.
 2. Find the point where re-read per call climbs steeply. That is near your checkpoint.
@@ -50,14 +69,6 @@ weekly review.
 - Ship a new rule as one line in the always-loaded file, plus an automatic check where one is possible.
 - Re-measure each rule on a fixed cycle (default monthly). If its metric did not move, turn it into a hook or archive
   it with the date and the reason.
-
-## Simulate the restart line before you set it
-
-- For each candidate line (for example 200k, 250k and 400k tokens), replay real long sessions as if they restarted
-  at that line.
-- Charge every restart its own starting load plus a handoff cost (default 10k tokens, `restart_handoff_tokens`).
-- Report the net saving and the number of restarts per long session at each line. Treat the results as upper
-  bounds, because real restarts lose some context.
 
 ## Free or side-model routing
 

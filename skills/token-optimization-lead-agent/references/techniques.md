@@ -4,7 +4,7 @@ Each technique names what to measure before and after. Count the saving only by 
 
 ## 1. Prompt caching with a stable prefix
 
-Most model APIs can cache the start of a prompt and charge far less for cached input. Caching works only on an exact
+Most model APIs can cache the start of a prompt and charge far less for cached input (`price-weights.md` has the numbers for Claude). Caching works only on an exact
 prefix match.
 - Put what never changes first: system instructions, tool definitions, long reference text. Put what changes last.
 - Do not insert timestamps, random ids or reordered tool lists near the top. One changed character breaks the cache.
@@ -16,6 +16,8 @@ prefix match.
 
 Tool results are often the biggest input. A test run that prints 3,000 lines is re-sent on every later call.
 - Ask tools for quiet output: a dot reporter for tests, `--quiet` flags, only failing lines.
+- Claude Code has a ready example of a hook that keeps the last 100 lines of a test run:
+  https://code.claude.com/docs/en/costs#offload-processing-to-hooks-and-skills (read 31 Dec 2026).
 - Cap command output and write the full log to a file the agent can open if needed.
 - Measure: average tool result size per call.
 

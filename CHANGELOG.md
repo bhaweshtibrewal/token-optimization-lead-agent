@@ -2,6 +2,17 @@
 
 All notable changes to Token optimization lead are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `scripts/quick_spend.py` reads Claude Code session logs or a usage CSV and prints the five biggest wastes with their cost at
+  list price and the change for each. It names the restart line that would have paid best on your own sessions. Tests and
+  invented sample logs included.
+- New: `scripts/prices.json` holds Claude list prices read on 31 Dec 2026. `references/price-weights.md` shows why ranking by
+  raw tokens points at the wrong waste.
+- Changed: no more waiting for a meter and a week of data. You act on the first day. The weekly review for many agents
+  moved to `references/weekly-review-for-a-fleet.md`.
+- `SKILL.md` is shorter and gives a result before it asks anything.
+
 ## v0.4.0
 
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.

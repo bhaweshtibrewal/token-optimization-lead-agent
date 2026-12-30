@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/token-optimization-lead-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/token-optimization-lead-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -19,9 +19,27 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Token Optimization Lead Agent** is a free, open-source AI agent skill. It cuts agent token spend with limits, routing and evidence-backed weekly decisions, never dropping a review or test. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Token Optimization Lead Agent** is a free, open-source AI agent skill. It reads your session logs or usage file, ranks the five biggest wastes by cost and changes one thing at a time, never dropping a review or test. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
+
+**What is wasting my tokens, and what does it cost?** One line, on the logs you already have:
+
+```text
+$ python3 scripts/quick_spend.py
+WORTH ABOUT $15.31 at list price of 2026-12-31. This is not your bill: a plan, credits or a discount changes it
+                           tokens  of tokens  of cost
+  written to the cache       1.1M         4%      55%
+  read from the cache       26.1M        96%      34%
+BIGGEST WASTES (they overlap: do not add them up)
+1. The cache went cold: about $4.19, 27% of the total
+2. Sessions that run too long: about $2.04, 13% of the total
+3. Big model on read-only helpers: about $0.70, 5% of the total
+```
+
+Shortened, from the invented logs in `examples/logs`. Each waste comes with what was seen and the change to make. It ranks by
+price, not by raw tokens. It reads Claude Code logs or a usage CSV, prints counts only and changes nothing. It cannot
+see pictures, work outside the logs or whether a run was needed.
 
 <h3>A smaller model, with a check</h3>
 
@@ -55,20 +73,21 @@ Anything outside the agreed methods is called a claim, and someone else checks t
 
 <br clear="all">
 
-**What it won't do:** building the meter (use the [Usage Metering Engineer Agent](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent)), the weekly report itself (use the [Token Usage Analyst Agent](https://github.com/bhaweshtibrewal/token-usage-analyst-agent)) or rewriting briefs and context (use the [Context Engineer Agent](https://github.com/bhaweshtibrewal/context-engineer-agent)).
+**What it won't do:** one dear run taken apart step by step (use the [Usage Metering Engineer Agent](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent)), the weekly report itself (use the [Token Usage Analyst Agent](https://github.com/bhaweshtibrewal/token-usage-analyst-agent)) or rewriting briefs and context (use the [Context Engineer Agent](https://github.com/bhaweshtibrewal/context-engineer-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-The Token Optimization Lead agent helps a team of AI agents do the same work on fewer tokens without dropping a check.
+The Token Optimization Lead agent finds what your AI agents waste and makes one change at a time.
 
-1. **Meter first.** No meter yet? It hands setup to the metering member and waits for a week of data.
-2. **Weekly review.** Hard-stop runs, re-read share, duplicate work, routing drift and the team's own cost.
-3. **Decision blocks.** Evidence from a meter command, the change, who stops and starts what and the figure to check.
-4. **Saving techniques.** Prompt caching with a stable prefix, trimmed tool output, sub-agent reads, routing with a
-   quality check, restart policy and output caps.
-5. **Limits derived from data.** Example limits plus the method to set your own.
-6. **Savings counted by fixed methods only,** verified by someone outside the team.
+1. **Five wastes on day one.** `scripts/quick_spend.py` reads session logs or a usage CSV and ranks them by list price.
+2. **The restart line from your own sessions.** It replays them at five lines and names the one that would have paid best.
+3. **A change for each waste** and the number that must move next week.
+4. **Saving techniques.** Prompt caching with a stable prefix, trimmed tool output, helper reads, routing with a
+   quality check, restart rules and output caps.
+5. **A side-by-side test** before a smaller model takes over a kind of work.
+6. **Savings counted by fixed methods only.**
+7. **A weekly review for a fleet** of agents with several owners, when you get there.
 
 </details>
 
@@ -101,28 +120,28 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/token-optimization-lead-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It reads your agent settings and models, then asks where the warn and hard lines should sit and whether a side model is allowed. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
-variable names.
+You get the ranked wastes first, before any question. Then the skill reads `.crew/profile.md` (shared by every crew member) and
+`.crew/token-optimization-lead-agent.md` if they exist and asks at most 2 short questions with defaults: plan or API key, and whether simple
+work may go to a smaller model after a test. Skip any question, or say "reconfigure" later. No secrets are stored, only
+environment variable names.
 
 ## How it works
 
-1. The skill is one folder: `skills/token-optimization-lead-agent/SKILL.md` plus 5 reference files that load only when a step needs them.
+1. The skill is one folder: `skills/token-optimization-lead-agent/SKILL.md` plus 7 reference files that load only when a step needs them.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown: no binary, no background process and no account.
+4. The skill is Markdown and one small Python script (standard library, no network, reads only): no binary, no background process and no account.
 
 ## Rules it follows
 
 From `SKILL.md`, word for word:
 
-- **No check is traded for tokens.** A review or test that a quality gate, a lead or the owner requires stays. You measure its cost and propose; its owner decides.
-- **Move detail, do not cut it.** Never delete words a reader or a check still needs just to save tokens. Move rarely needed detail to a file loaded on demand.
-- Every claim cites the meter command that printed it.
-- Never convert tokens to money without a price source from finance.
-- Never start, stop or message agents yourself. Name the worker you need; the dispatcher runs it.
-- Never print or store transcript text or a secret.
+- **No check is traded for tokens.** A review or a test stays. You may say what it costs.
+- One change at a time, so next week's number can prove it.
+- Every number names the command that printed it. Dollars are "at list price", never "your bill".
+- The wastes overlap. Never add them up, and call a what-if a what-if.
+- A smaller model takes over a kind of work only after 10 to 20 real tasks were run on both.
+- Move detail to a file that loads on demand. Do not delete words a check needs.
 
 </details>
 
@@ -133,22 +152,20 @@ From `SKILL.md`, word for word:
 
 The skill loads when a request looks like one of these:
 
-- "Review this week's token report and decide what changes."
-- "A run blew past its context limit and could not stop cleanly. What do we change?"
+- "What is eating my Claude Code tokens?"
+- "Here is our API usage CSV. Where can we save?"
+- "A run blew past its context limit. What do we change?"
 - "Which agents should run on a smaller model?"
-- "Set checkpoint and hard-stop limits for our agents."
-- "Are our optimizations actually saving anything?"
+- "At how many tokens should I start a fresh session?"
+- "Did last week's change save anything?"
 
 ## Example prompts
 
 ```text
-Here is this week's token report. Review it and write the decisions block.
-Several runs went past our hard stop last week. What should we change?
-Propose which of our agent roles can move to a smaller model, with evidence.
-
-We have no usage meter yet. Tell me what to set up first and which numbers to collect before we change anything.
-
-Our builders' cache-read share is 20%. Which techniques would raise it and what should we measure?
+Find my five biggest token wastes of the last 30 days and tell me which one to fix first.
+Here is usage.csv from our AI provider. Rank what we can save and say which figures are what-ifs.
+We changed the restart line last Monday. Compare the last 7 days with the 7 before.
+Propose which of our helper agents can move to a smaller model and how we test it.
 ```
 
 </details>
@@ -192,7 +209,7 @@ mkdir -p ~/.agents/skills && cp -R token-optimization-lead-agent/skills/token-op
 
 ### What is Token Optimization Lead Agent?
 
-Token Optimization Lead Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It cuts agent token spend with limits, routing and evidence-backed weekly decisions, never dropping a review or test.
+Token Optimization Lead Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It reads your session logs or usage file, ranks the five biggest wastes by cost and changes one thing at a time, never dropping a review or test.
 
 ### Is Token Optimization Lead Agent a Claude skill?
 
@@ -271,6 +288,8 @@ Installer commands change between versions. If one fails, check it against your 
 ```text
 skills/token-optimization-lead-agent/SKILL.md          the workflow (Agent Skills format)
 skills/token-optimization-lead-agent/references/playbooks, templates and checklists
+skills/token-optimization-lead-agent/scripts/   the scripts the skill runs
+tests/                            plain-assert tests (python3 tests/run_all.py)
 AGENTS.md                         the same workflow for other agents
 tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/plugin.json        plugin manifest
@@ -289,6 +308,7 @@ CITATION.cff                      how to cite this repo
 export CHECK_BANNED_WORDS=path/to/banned-words.txt   # your own private list, one word per line, never committed
 python3 tools/check_repo.py --generic   # --generic turns off checks that only apply to video-study repos
 gitleaks detect --source .
+python3 tests/run_all.py   # the tests: standard library only, no network
 pip install skills-ref && agentskills validate skills/token-optimization-lead-agent   # the skills-ref package installs agentskills
 ```
 
