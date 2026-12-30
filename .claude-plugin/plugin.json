@@ -1,7 +1,7 @@
 {
   "name": "token-optimization-lead-agent",
   "description": "Use when AI agents use too many tokens: reading a weekly token report and deciding what changes, a run that blew past its context limit, choosing which agents can run on a smaller model, setting checkpoint and hard-stop limits or checking whether your optimisations save anything. Covers prompt caching, trimmed tool output, reads by helper agents, model routing with a quality check, restart rules and output caps. Changes one limit at a time, writes the evidence beside each decision and counts savings only by fixed methods. Not for building the meter (use usage-metering-engineer-agent), the weekly report itself (use token-usage-analyst-agent) or rewriting briefs and context (use context-engineer-agent).",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
