@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -133,3 +134,10 @@ def test_price_file_with_a_hole_is_refused():
     p.write_text('{"models": {"opus-5.6": {"input": 4, "output": 20}}}')
     code, _, err = run("--logs", str(ROOT / "examples" / "logs"), "--prices", str(p))
     assert code == 2 and "write_5m" in err
+
+
+def test_files_older_than_the_period_are_skipped_and_said():
+    d = logs({"old.jsonl": [call("1", 0)], "new.jsonl": [call("2", 0)]})
+    os.utime(pathlib.Path(d) / "old.jsonl", (1e9, 1e9))
+    _, out, _ = run("--logs", d, "--days", "30", "--today", "2026-09-07")
+    assert "READ 1 files" in out and "1 older files not opened" in out

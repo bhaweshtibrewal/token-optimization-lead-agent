@@ -113,6 +113,9 @@ def read_logs(root, since, prices):
     stats, runs, owner = Counter(), [], {}
     for path in sorted(Path(root).rglob("*.jsonl")):
         try:
+            if since and path.stat().st_mtime < since.timestamp():  # a file last written before the period cannot hold a call from it
+                stats["older files not opened"] += 1
+                continue
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError:
             stats["files not readable"] += 1
