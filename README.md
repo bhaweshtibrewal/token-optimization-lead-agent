@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Token Optimization Lead Agent: Cut agent token spend without dropping a review or a test. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Token Optimization Lead Agent: See your five biggest token wastes, what each one costs and what to change. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Token Optimization Lead Agent: AI token cost optimization agent
 
-<h3>Find where your AI agents waste tokens without dropping a review or a test.</h3>
+<h3>See your five biggest token wastes, what each one costs and what to change.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: builders hardly used the cache in week 1, then more than twice as much after one change to their briefs." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of quick_spend.py on invented logs: a cache that went cold is the biggest waste, though cached reads are most of the tokens." width="100%"></picture></p>
 
 </div>
 
@@ -55,7 +55,7 @@ Anything outside the agreed methods is called a claim, and someone else checks t
 
 <br clear="all">
 
-**What it won't do:** one dear run taken apart step by step (use the [Usage Metering Engineer Agent](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent)), the weekly report itself (use the [Token Usage Analyst Agent](https://github.com/bhaweshtibrewal/token-usage-analyst-agent)) or rewriting briefs and context (use the [Context Engineer Agent](https://github.com/bhaweshtibrewal/context-engineer-agent)).
+**What it won't do:** one dear run in detail (use the [Usage Metering Engineer Agent](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent)), the weekly report itself (use the [Token Usage Analyst Agent](https://github.com/bhaweshtibrewal/token-usage-analyst-agent)) or rewriting briefs and context (use the [Context Engineer Agent](https://github.com/bhaweshtibrewal/context-engineer-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
@@ -73,14 +73,19 @@ The Token Optimization Lead agent finds what your AI agents waste and makes one 
 
 </details>
 
-## What the script does not do
+<details>
+<summary><b>Repeat the runs on this page</b></summary>
 
-`quick_spend.py` ranks by price, not by raw tokens. It reads Claude Code logs or a usage CSV, prints counts only and changes nothing. It
-cannot see pictures, work outside the logs or whether a run was needed.
+Every terminal on this page is a captured run of the files in this repo. Nothing in it was edited, long lines are only
+wrapped. To repeat them:
 
-Which of the three token agents? What to save first over everything: this one. Why this week cost more than the last:
-[Token Usage Analyst](https://github.com/bhaweshtibrewal/token-usage-analyst-agent). What happened inside one run:
-[Usage Metering Engineer](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent).
+```bash
+git clone https://github.com/bhaweshtibrewal/token-optimization-lead-agent
+cd token-optimization-lead-agent/examples
+python3 ../skills/token-optimization-lead-agent/scripts/quick_spend.py --logs logs --days 0 | sed -n "2,10p;12,13p;15,16p;18p"
+```
+
+</details>
 
 ## Quick install
 
@@ -158,6 +163,20 @@ Here is usage.csv from our AI provider. Rank what we can save and say which figu
 We changed the restart line last Monday. Compare the last 7 days with the 7 before.
 Propose which of our helper agents can move to a smaller model and how we test it.
 ```
+
+</details>
+
+<details>
+<summary><b>What it does not do</b></summary>
+
+## What the script does not do
+
+`quick_spend.py` ranks by price, not by raw tokens. It reads Claude Code logs or a usage CSV, prints counts only and changes nothing. It
+cannot see pictures, work outside the logs or whether a run was needed.
+
+Which of the three token agents? What to save first over everything: this one. Why this week cost more than the last:
+[Token Usage Analyst](https://github.com/bhaweshtibrewal/token-usage-analyst-agent). What happened inside one run:
+[Usage Metering Engineer](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent).
 
 </details>
 
