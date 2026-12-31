@@ -1,6 +1,6 @@
 # Token Optimization Lead Agent
 
-> Token Optimization Lead Agent: AI token cost optimization agent, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It owns the rules that let agents do the same work on far fewer tokens without dropping a review or test: checkpoint and hard-stop thresholds, a model routing table, brief and card. Free under Apache-2.0.
+> Token Optimization Lead Agent: AI token cost optimization agent, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. See your five biggest token wastes, what each one costs and what to change. Reads your session logs or a usage CSV, ranks five wastes by what they cost at list price and names the change for each. Covers prompt caching, trimmed tool output, reads by helper agents, model routing with a quality check, restart rules and output caps. Free under Apache-2.0.
 
 Token Optimization Lead Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/token-optimization-lead-agent. Apache-2.0. See NOTICE.
