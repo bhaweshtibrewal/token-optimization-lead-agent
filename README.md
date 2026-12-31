@@ -23,28 +23,6 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-**Which of the three?** What to save first over everything: [Token Optimization Lead](https://github.com/bhaweshtibrewal/token-optimization-lead-agent). Why this week cost
-more than the last: [Token Usage Analyst](https://github.com/bhaweshtibrewal/token-usage-analyst-agent). What happened inside one run:
-[Usage Metering Engineer](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent).
-
-**What is wasting my tokens, and what does it cost?** One line, on the logs you already have:
-
-```text
-$ python3 scripts/quick_spend.py
-WORTH ABOUT $15.31 at list price of 2026-12-31. This is not your bill: a plan, credits or a discount changes it
-                           tokens  of tokens  of cost
-  written to the cache       1.1M         4%      55%
-  read from the cache       26.1M        96%      34%
-BIGGEST WASTES (they overlap: do not add them up)
-1. The cache went cold: about $4.19, 27% of the total
-2. Sessions that run too long: about $2.04, 13% of the total
-3. Big model on read-only helpers: about $0.70, 5% of the total
-```
-
-Shortened, from the invented logs in `examples/logs`. Each waste comes with what was seen and the change to make. It ranks by
-price, not by raw tokens. It reads Claude Code logs or a usage CSV, prints counts only and changes nothing. It cannot
-see pictures, work outside the logs or whether a run was needed.
-
 <h3>A smaller model, with a check</h3>
 
 <img align="right" src="assets/row-1.svg" alt="A smaller model, with a check: quoted from the worked example" width="470">
@@ -94,6 +72,15 @@ The Token Optimization Lead agent finds what your AI agents waste and makes one 
 7. **A weekly review for a fleet** of agents with several owners, when you get there.
 
 </details>
+
+## What the script does not do
+
+`quick_spend.py` ranks by price, not by raw tokens. It reads Claude Code logs or a usage CSV, prints counts only and changes nothing. It
+cannot see pictures, work outside the logs or whether a run was needed.
+
+Which of the three token agents? What to save first over everything: this one. Why this week cost more than the last:
+[Token Usage Analyst](https://github.com/bhaweshtibrewal/token-usage-analyst-agent). What happened inside one run:
+[Usage Metering Engineer](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent).
 
 ## Quick install
 
