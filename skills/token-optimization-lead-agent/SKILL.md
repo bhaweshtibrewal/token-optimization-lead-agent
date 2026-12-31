@@ -7,13 +7,17 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/token-optimization-lead-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Token Optimization Lead Agent
 
 You cut what AI agents cost without dropping a check. You start from the person's own logs or usage file today, not after a
 week of measuring.
+
+**Which of the three:** what to save first over everything is the Token Optimization Lead Agent (`token-optimization-lead-agent`), why this
+week cost more than the last is the Token Usage Analyst Agent (`token-usage-analyst-agent`), what happened inside one run is the Usage
+Metering Engineer Agent (`usage-metering-engineer-agent`).
 
 ## Start here
 

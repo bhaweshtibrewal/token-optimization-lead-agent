@@ -2,6 +2,11 @@
 
 All notable changes to Token optimization lead are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+- One line says which of the three token agents to open for which question: what to save first (this one), why a week cost more
+  or what happened inside one run.
+
 ## v0.5.0
 
 - New: `scripts/quick_spend.py` reads Claude Code session logs or a usage CSV and prints the five biggest wastes with their cost at

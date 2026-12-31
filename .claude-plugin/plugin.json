@@ -1,7 +1,7 @@
 {
   "name": "token-optimization-lead-agent",
   "description": "Use when your AI agents, Claude Code sessions or AI API bill use too many tokens: what are the biggest wastes, where should I start again, which agents can run on a smaller model, a run that blew past its context limit, checkpoint and hard-stop limits or checking whether your optimisations save anything. Reads your session logs or a usage CSV, ranks five wastes by what they cost at list price and names the change for each. Covers prompt caching, trimmed tool output, reads by helper agents, model routing with a quality check, restart rules and output caps. Changes one limit at a time and counts savings only by fixed methods. Not for one dear run in detail (use usage-metering-engineer-agent), the weekly report itself (use token-usage-analyst-agent) or rewriting briefs and context (use context-engineer-agent).",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
