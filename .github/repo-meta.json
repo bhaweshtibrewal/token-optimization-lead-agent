@@ -1,5 +1,5 @@
 {
-  "description": "Token Optimization Lead Agent: AI token cost optimization agent, a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It owns the rules that let agents do the same work on far fewer tokens without dropping a review or test: checkpoint and hard-stop thresholds, a model routing table. Apache-2.0.",
+  "description": "Token Optimization Lead Agent: AI token cost optimization agent, a free, open-source AI agent skill for any AI assistant or agent. It owns the rules that let agents do the same work on far fewer tokens without dropping a review or test: checkpoint and hard-stop thresholds, a model routing table. Apache-2.0.",
   "homepage": "https://bhaweshtibrewal.com/ai-agents/token-optimization-lead-agent/",
   "topics": [
     "token-optimization",
@@ -12,16 +12,13 @@
     "llm-ops",
     "ai-ops",
     "agent-skills",
-    "claude-skills",
-    "claude-code-skill",
     "open-source",
-    "codex-skills",
-    "chatgpt-skills",
-    "gemini-skills",
-    "cursor-skills",
-    "copilot-skills",
     "ai-agent-skills",
-    "xtarvrse"
+    "xtarvrse",
+    "ai-assistant",
+    "agent-skill",
+    "skill-md",
+    "ai-coding-agent"
   ],
   "social_preview": "assets/social-preview.png"
 }
