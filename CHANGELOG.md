@@ -2,6 +2,16 @@
 
 All notable changes to Token optimization lead are listed here. Versions follow semantic versioning.
 
+## v0.5.4
+
+- `quick_spend.py --csv` no longer counts cached tokens twice when a file has `input_tokens` next to `input_cached_tokens`. It takes the column with only the uncached part. When there is none, it stops and says which column to rename.
+- `cache_creation_input_tokens` next to a column for the one-hour cache is read as the sum of both kinds. Before, the one-hour part was counted twice.
+- A cache column the script does not know is named as not counted.
+- A usage file with Haiku 5.5 says that requests with long prompts cost 5 times as much and that the file does not show which were.
+- `--today` ends the period. Before, later calls were counted too, so the run could not be repeated.
+- Reading a notebook again after an edit is no longer called waste.
+- A price file without `sonnet-5.6` and a broken CSV no longer end in a crash.
+
 ## v0.5.3
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

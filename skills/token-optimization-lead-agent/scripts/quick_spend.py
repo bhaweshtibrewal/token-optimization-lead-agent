@@ -108,7 +108,7 @@ def parse_ts(v):
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
-def read_logs(root, since, prices):
+def read_logs(root, since, prices, until=None):
     """All runs, one per file. A request is counted once, with its last usage line, also when a resume copied it."""
     stats, runs, owner = Counter(), [], {}
     for path in sorted(Path(root).rglob("*.jsonl")):
@@ -147,7 +147,7 @@ def read_logs(root, since, prices):
                     tools[b.get("id")] = (str(b.get("name")), inp.get("file_path") if whole else None)
                     if b.get("name") in WRITE_TOOLS:
                         run.edits += 1
-                        run.touched[str(inp.get("file_path"))].append(len(run.calls))
+                        run.touched[str(inp.get("file_path") or inp.get("notebook_path"))].append(len(run.calls))
                 elif b.get("type") == "tool_result":
                     name, file = tools.get(b.get("tool_use_id"), ("unknown tool", None))
                     run.results.append((len(run.calls), name, text_len(b.get("content")) // 4, file))
@@ -165,6 +165,9 @@ def read_logs(root, since, prices):
             ts = parse_ts(ev.get("timestamp"))
             if since and ts and ts < since:
                 stats["calls before the period"] += 1
+                continue
+            if until and ts and ts > until:
+                stats["calls after the period"] += 1
                 continue
             call = Call(ts, model_key(msg.get("model")), usage, prices)
             if not call.ctx and not call.out:
@@ -317,7 +320,7 @@ def logs_report(a, prices):
     if now is None:
         print("quick_spend: --today must look like 2026-12-31", file=sys.stderr)
         return 2
-    runs, stats = read_logs(root, now - timedelta(days=a.days) if a.days else None, prices)
+    runs, stats = read_logs(root, now - timedelta(days=a.days) if a.days else None, prices, now if a.today else None)
     calls = [c for r in runs for c in r.calls]
     skipped = ", ".join(f"{v} {k}" for k, v in stats.items() if k != "files") or "nothing"
     if not calls:
@@ -341,9 +344,9 @@ def logs_report(a, prices):
 
 HEADS = {
     "model": ("model", "modelname", "modelid", "modelversion"),
-    "new": ("input", "inputtokens", "uncachedinputtokens", "usageinputtokensnocache", "inputtokensnocache", "freshinput", "prompttokens"),
-    "w5": ("cachewrite", "cachewritetokens", "cachecreationinputtokens", "usageinputtokenscachewrite5m", "cachewrite5m"),
-    "w1": ("usageinputtokenscachewrite1h", "cachewrite1h"),
+    "new": ("uncachedinputtokens", "inputuncachedtokens", "usageinputtokensnocache", "inputtokensnocache", "freshinput", "input", "inputtokens", "prompttokens"),
+    "w5": ("usageinputtokenscachewrite5m", "cachewrite5m", "ephemeral5minputtokens", "cachecreationephemeral5minputtokens", "cachewrite", "cachewritetokens", "cachecreationinputtokens"),
+    "w1": ("usageinputtokenscachewrite1h", "cachewrite1h", "ephemeral1hinputtokens", "cachecreationephemeral1hinputtokens"),
     "read": ("cacheread", "cachereadtokens", "cachereadinputtokens", "usageinputtokenscacheread", "cachedinputtokens", "inputcachedtokens"),
     "out": ("output", "outputtokens", "usageoutputtokens", "completiontokens"),
 }
@@ -369,7 +372,11 @@ def csv_report(a, prices):
         return 2
     text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", errors="replace")
     first = text.splitlines()[0] if text.strip() else ""
-    rows = list(csv.reader(io.StringIO(text), delimiter=";" if first.count(";") > first.count(",") else "\t" if "\t" in first else ","))
+    try:
+        rows = list(csv.reader(io.StringIO(text), delimiter=";" if first.count(";") > first.count(",") else "\t" if "\t" in first else ","))
+    except csv.Error as e:
+        print(f"quick_spend: cannot read {a.csv}: {e}", file=sys.stderr)
+        return 2
     head = [re.sub(r"[^a-z0-9]", "", h.lower()) for h in rows[0]] if rows else []
     col = {k: next((head.index(n) for n in names if n in head), None) for k, names in HEADS.items()}
     missing = [k for k, label in (("model", "model"), ("new", "input tokens"), ("out", "output tokens")) if col[k] is None]
@@ -377,8 +384,9 @@ def csv_report(a, prices):
         words = {"model": "model", "new": "input tokens", "out": "output tokens"}
         print("quick_spend: the file has no column for " + " or ".join(words[m] for m in missing) + f". Columns found: {', '.join(rows[0]) if rows else 'none'}", file=sys.stderr)
         return 2
-    if "prompttokens" in head and col["read"] is not None:
-        print("quick_spend: prompt_tokens usually holds the cached tokens too. Rename the column with only the uncached part to input_tokens", file=sys.stderr)
+    both = {head[i] for i in (col["new"], col["read"]) if i is not None}
+    if col["read"] is not None and ("prompttokens" in both or both & {"input", "inputtokens"} and both & {"inputcachedtokens", "cachedinputtokens"}):
+        print(f"quick_spend: next to {rows[0][col['read']]}, {rows[0][col['new']]} usually holds the cached tokens too. Rename the column with only the uncached part to uncached_input_tokens", file=sys.stderr)
         return 2
     per, bad, used = defaultdict(Counter), [], 0
     for n, row in enumerate(rows[1:], 2):
@@ -388,6 +396,8 @@ def csv_report(a, prices):
         if col["model"] >= len(row) or not row[col["model"]].strip() or None in vals.values():
             bad.append(n)
             continue
+        if col["w1"] is not None and col["w5"] is not None and head[col["w5"]] == "cachecreationinputtokens":
+            vals["w5"] = max(0, vals["w5"] - vals["w1"])  # this column is the sum of both kinds
         used += 1
         per[model_key(row[col["model"]])].update(vals)
     note = f"Rows left out because a number or the model could not be read: {', '.join(map(str, bad[:10]))}" + (" and more" if len(bad) > 10 else "") if bad else "No row left out"
@@ -395,6 +405,9 @@ def csv_report(a, prices):
         print(f"quick_spend: no usable row in {a.csv}. {note}", file=sys.stderr)
         return 2
     print(f"READ {used} rows, {len(per)} models. {note}")
+    unknown = [re.sub(r"[^\w .:-]", "?", rows[0][i])[:48] for i, h in enumerate(head) if "cach" in h and not any(h in names for names in HEADS.values())]
+    if unknown:
+        print("NOT COUNTED, a cache column this script does not know: " + ", ".join(unknown))
     if col["read"] is None:
         print("NO CACHE COLUMN: the input is taken as uncached, so the cache lines below may be too high")
     spend, total, sums = {}, 0.0, [0, 0, 0, 0]
@@ -405,6 +418,8 @@ def csv_report(a, prices):
             print(f"NO PRICE for {m}: {fmt(sum(c.values()))} tokens are missing in every dollar figure. Add it to a copy of prices.json and pass --prices")
             continue
         parts = (c["new"] * p["input"] / 1e6, (c["w5"] * p["write_5m"] + c["w1"] * p["write_1h"]) / 1e6, c["read"] * p["read"] / 1e6, c["out"] * p["output"] / 1e6)
+        if "over_100k" in p:
+            print(f"LOW PRICE for {m}: a request with a prompt over 100,000 tokens costs {p['over_100k']['input'] / p['input']:g} times as much. The file does not show which were")
         spend[m] = sum(parts)
         for k, (t, d) in enumerate(zip((c["new"], c["w5"] + c["w1"], c["read"], c["out"]), parts)):
             sums[k] += t
@@ -427,8 +442,8 @@ def csv_report(a, prices):
         found.append((save, "The start of the prompt is not cached", "share of input read from the cache: " + ", ".join(names) + ". The figure is a what-if: 80% of the fresh input is the same text every time",
                       "Put the fixed text first (instructions, examples, documents) and the changing part last, then mark the fixed part for caching. Look at one real request to see how much is the same."))
     dear = [m for m in spend if m.startswith(DEAR)]
-    if dear:
-        s = prices["models"]["sonnet-5.6"]
+    s = prices["models"].get("sonnet-5.6")
+    if dear and s:
         gain = sum(spend[m] - (per[m]["new"] * s["input"] + per[m]["w5"] * s["write_5m"] + per[m]["w1"] * s["write_1h"] + per[m]["read"] * s["read"] + per[m]["out"] * s["output"]) / 1e6 for m in dear)
         if gain > 0:
             found.append((0.3 * gain, "Easy work on the big model", f"{sum(spend[m] for m in dear) / total:.0%} of the cost is on {', '.join(dear)}. The figure is a what-if: 30% of it moves to sonnet-5.6",
